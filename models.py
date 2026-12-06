@@ -3,6 +3,7 @@ from enum import Enum
 
 
 class Passenger_Status(Enum):  # (1)
+    PENDING = 'Создан'
     WAITING = 'Ждёт'
     GOING = 'Едет'
     ARRIVED = 'Приехал'
@@ -30,7 +31,8 @@ class Passenger:  # Модель пассажира
     start_floor: int
     end_floor: int
     appear_time: float
-    status: Passenger_Status = Passenger_Status.WAITING  # (1)
+    status: Passenger_Status = Passenger_Status.PENDING  # (1)
+    assigned_elevator_id: int | None = None
 
     def __post_init__(self):
         if self.start_floor == self.end_floor:
@@ -68,7 +70,9 @@ class Elevator:
             return False
         if self.position != passenger.start_floor:
             return False
-        if passenger.status != Passenger_Status.WAITING:
+        if passenger.status in (Passenger_Status.GOING, Passenger_Status.ARRIVED):
+            return False
+        if passenger.assigned_elevator_id != self.id:
             return False
         if not self.has_space():
             return False
@@ -81,6 +85,8 @@ class Elevator:
         return True
 
     def go_out(self, floor):
+        if self.position != floor:
+            return []
         if self.status != Elevator_Status.STOP:
             return []
         not_leave = []
