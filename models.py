@@ -7,6 +7,7 @@ class Passenger_Status(Enum):  # (1)
     WAITING = 'Ждёт'
     GOING = 'Едет'
     ARRIVED = 'Приехал'
+    PENDING = 'Ждет время своего появления'
 
 
 class Elevator_type(Enum):  # (2)
@@ -32,6 +33,7 @@ class Passenger:  # Модель пассажира
     end_floor: int
     appear_time: float
     status: Passenger_Status = Passenger_Status.PENDING  # (1)
+    status: Passenger_Status = Passenger_Status.PENDING
     assigned_elevator_id: int | None = None
 
     def __post_init__(self):
@@ -57,6 +59,7 @@ class Elevator:
     direction: Direction = Direction.STAND  # (4)
     next_direction: Direction = Direction.STAND
     passengers: list = field(default_factory=list)
+    assigned_requests: list[Passenger] = field(default_factory=list)
 
     def __post_init__(self):
         if self.speed <= 0 or self.capacity <= 0:
