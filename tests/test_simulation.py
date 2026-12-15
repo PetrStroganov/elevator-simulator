@@ -154,8 +154,23 @@ def test_run_simulation_requires_elevator_when_passengers_are_present():
         run_simulation([], [Passenger("Иван", 1, 2, 0)])
 
 
-def test_run_simulation_rejects_unimplemented_algorithm():
-    elevator = Elevator(1, 1, Elevator_type.BASIC, 2, 1, "direction")
+def test_run_simulation_rejects_unknown_algorithm():
+    elevator = Elevator(1, 1, Elevator_type.BASIC, 2, 1, "unknown")
 
-    with pytest.raises(ValueError, match="direction"):
+    with pytest.raises(ValueError, match="unknown"):
         run_simulation([elevator], [Passenger("Иван", 1, 2, 0)])
+
+
+@pytest.mark.parametrize(
+    "algorithm, expected_time",
+    [("fifo", 10), ("direction", 6)],
+)
+def test_run_simulation_pickup_on_the_way(algorithm, expected_time):
+    elevator = Elevator(1, 1, Elevator_type.BASIC, 2, 1, algorithm)
+    passengers = [
+        Passenger("Иван", 1, 5, 0),
+        Passenger("Анна", 3, 7, 2),
+    ]
+
+    assert run_simulation([elevator], passengers) == expected_time
+    assert all(p.status == Passenger_Status.ARRIVED for p in passengers)
