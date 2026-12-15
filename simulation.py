@@ -1,5 +1,6 @@
+from algorithms import choose_fifo_stop
 from models import Elevator_Status, Passenger_Status, Direction
-
+from movement import step_in_1_second
 
 def activate_requests(passengers, current_time):
     """Переводит появившихся пассажиров в состояние ожидания.
@@ -110,3 +111,56 @@ def process_stop(elevator):
 
         if elevator.board(passenger):
             elevator.assigned_requests.remove(passenger)
+
+def _advance_fifo_elevator(elevator):
+    """Обрабатывает текущую остановку и перемещает лифт за одну секунду.
+
+    Args:
+        elevator: Лифт, обслуживающий пассажиров по очереди.
+    """
+    target_floor = choose_fifo_stop(elevator)
+    if target_floor is None:
+        return
+
+    if elevator.position == target_floor:
+        process_stop(elevator)
+        target_floor = choose_fifo_stop(elevator)
+
+    if target_floor is not None and step_in_1_second(elevator, target_floor):
+        process_stop(elevator)
+
+
+def run_simulation(elevators, passengers):
+    """Обновляет лифты по секундам до доставки всех пассажиров.
+
+    Args:
+        elevators: Список настроенных лифтов с алгоритмом "fifo".
+        passengers: Список пассажиров с заданным временем появления.
+
+    Returns:
+        Модельное время в секундах от начала до последней высадки.
+
+    Raises:
+        ValueError: Если есть пассажиры без лифтов или выбран алгоритм,
+            отличный от "fifo".
+    """
+    if passengers and not elevators:
+        raise ValueError("Для перевозки пассажиров нужен хотя бы один лифт")
+
+    for elevator in elevators:
+        if elevator.algorithm != "fifo":
+            raise ValueError(
+                f"Алгоритм {elevator.algorithm!r} пока не поддерживается"
+            )
+
+    current_time = 0
+    while any(p.status != Passenger_Status.ARRIVED for p in passengers):
+        activate_requests(passengers, current_time)
+        assign_requests(passengers, elevators)
+
+        for elevator in elevators:
+            _advance_fifo_elevator(elevator)
+
+        current_time += 1
+
+    return current_time
