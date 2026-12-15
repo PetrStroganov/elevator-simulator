@@ -1,6 +1,7 @@
-from algorithms import choose_fifo_stop
+from algorithms import STOP_SELECTORS
 from models import Elevator_Status, Passenger_Status, Direction
 from movement import step_in_1_second
+
 
 def activate_requests(passengers, current_time):
     """Переводит появившихся пассажиров в состояние ожидания.
@@ -14,8 +15,8 @@ def activate_requests(passengers, current_time):
     """
     for passenger in passengers:
         if (
-            passenger.status == Passenger_Status.PENDING
-            and passenger.appear_time <= current_time
+                passenger.status == Passenger_Status.PENDING
+                and passenger.appear_time <= current_time
         ):
             passenger.status = Passenger_Status.WAITING
 
@@ -112,19 +113,23 @@ def process_stop(elevator):
         if elevator.board(passenger):
             elevator.assigned_requests.remove(passenger)
 
-def _advance_fifo_elevator(elevator):
-    """Обрабатывает текущую остановку и перемещает лифт за одну секунду.
+
+def _advance_elevator(elevator):
+    """Обрабатывает остановку и обновляет лифт за модельную секунду.
 
     Args:
-        elevator: Лифт, обслуживающий пассажиров по очереди.
+        elevator: Лифт с выбранным алгоритмом движения.
     """
-    target_floor = choose_fifo_stop(elevator)
+    choose_stop = STOP_SELECTORS[elevator.algorithm]
+    target_floor = choose_stop(elevator)
+
     if target_floor is None:
         return
 
     if elevator.position == target_floor:
+        step_in_1_second(elevator, target_floor)
         process_stop(elevator)
-        target_floor = choose_fifo_stop(elevator)
+        target_floor = choose_stop(elevator)
 
     if target_floor is not None and step_in_1_second(elevator, target_floor):
         process_stop(elevator)
@@ -134,24 +139,22 @@ def run_simulation(elevators, passengers):
     """Обновляет лифты по секундам до доставки всех пассажиров.
 
     Args:
-        elevators: Список настроенных лифтов с алгоритмом "fifo".
+        elevators: Список лифтов с алгоритмами "fifo" или "direction".
         passengers: Список пассажиров с заданным временем появления.
 
     Returns:
-        Модельное время в секундах от начала до последней высадки.
+        Модельное время в секундах до последней высадки.
 
     Raises:
-        ValueError: Если есть пассажиры без лифтов или выбран алгоритм,
-            отличный от "fifo".
+        ValueError: Если есть пассажиры без лифтов или указан
+            неизвестный алгоритм.
     """
     if passengers and not elevators:
         raise ValueError("Для перевозки пассажиров нужен хотя бы один лифт")
 
     for elevator in elevators:
-        if elevator.algorithm != "fifo":
-            raise ValueError(
-                f"Алгоритм {elevator.algorithm!r} пока не поддерживается"
-            )
+        if elevator.algorithm not in STOP_SELECTORS:
+            raise ValueError(f"Неизвестный алгоритм: {elevator.algorithm!r}")
 
     current_time = 0
     while any(p.status != Passenger_Status.ARRIVED for p in passengers):
@@ -159,7 +162,7 @@ def run_simulation(elevators, passengers):
         assign_requests(passengers, elevators)
 
         for elevator in elevators:
-            _advance_fifo_elevator(elevator)
+            _advance_elevator(elevator)
 
         current_time += 1
 
