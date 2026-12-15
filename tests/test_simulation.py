@@ -1,5 +1,12 @@
+import pytest
+
 from models import Elevator, Elevator_type, Passenger, Passenger_Status
-from simulation import activate_requests, assign_requests, process_stop
+from simulation import (
+    activate_requests,
+    assign_requests,
+    process_stop,
+    run_simulation,
+)
 
 
 def test_passenger_appears_at_arrival_time():
@@ -106,3 +113,49 @@ def test_repeated_assignment_does_not_duplicate_requests():
 
     assert elevator.assigned_requests == [passenger]
     assert passenger.assigned_elevator_id == elevator.id
+
+
+def test_run_simulation_picks_up_and_delivers_passenger():
+    elevator = Elevator(1, 1, Elevator_type.BASIC, 2, 1, "fifo")
+    passenger = Passenger("Иван", 3, 5, 0)
+
+    assert run_simulation([elevator], [passenger]) == 4
+    assert passenger.status == Passenger_Status.ARRIVED
+    assert elevator.position == 5
+    assert elevator.passengers == []
+    assert elevator.assigned_requests == []
+
+
+def test_run_simulation_waits_for_future_request_on_current_floor():
+    elevator = Elevator(1, 1, Elevator_type.BASIC, 2, 1, "fifo")
+    passenger = Passenger("Анна", 1, 3, 5)
+
+    assert run_simulation([elevator], [passenger]) == 7
+    assert passenger.status == Passenger_Status.ARRIVED
+
+
+def test_run_simulation_moves_lifts_during_the_same_seconds():
+    elevators = [
+        Elevator(1, 1, Elevator_type.BASIC, 1, 1, "fifo"),
+        Elevator(2, 1, Elevator_type.BASIC, 1, 5, "fifo"),
+    ]
+    passengers = [Passenger("Иван", 1, 3, 0), Passenger("Анна", 5, 3, 0)]
+
+    assert run_simulation(elevators, passengers) == 2
+    assert all(p.status == Passenger_Status.ARRIVED for p in passengers)
+
+
+def test_run_simulation_finishes_immediately_without_passengers():
+    assert run_simulation([], []) == 0
+
+
+def test_run_simulation_requires_elevator_when_passengers_are_present():
+    with pytest.raises(ValueError, match="хотя бы один лифт"):
+        run_simulation([], [Passenger("Иван", 1, 2, 0)])
+
+
+def test_run_simulation_rejects_unimplemented_algorithm():
+    elevator = Elevator(1, 1, Elevator_type.BASIC, 2, 1, "direction")
+
+    with pytest.raises(ValueError, match="direction"):
+        run_simulation([elevator], [Passenger("Иван", 1, 2, 0)])
