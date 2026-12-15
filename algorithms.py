@@ -16,6 +16,7 @@ def choose_fifo_stop(elevator):
 
     return None
 
+
 def choose_direction_stop(elevator):
     """Выбирает ближайшую подходящую остановку.
 
@@ -42,8 +43,8 @@ def choose_direction_stop(elevator):
         for passenger in elevator.assigned_requests:
             distance = passenger.start_floor - elevator.position
             if (
-                passenger.direction == direction
-                and distance * direction.value >= 0
+                    passenger.direction == direction
+                    and distance * direction.value >= 0
             ):
                 stops.append(passenger.start_floor)
 
