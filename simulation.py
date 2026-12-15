@@ -135,20 +135,26 @@ def _advance_elevator(elevator):
         process_stop(elevator)
 
 
-def run_simulation(elevators, passengers):
-    """Обновляет лифты по секундам до доставки всех пассажиров.
+def run_simulation(elevators, passengers, *, interval=1, on_tick=None):
+    """Моделирует работу лифтов до доставки всех пассажиров.
 
     Args:
         elevators: Список лифтов с алгоритмами "fifo" или "direction".
         passengers: Список пассажиров с заданным временем появления.
+        interval: Интервал вывода в целых секундах.
+        on_tick: Функция, принимающая модельное время и список лифтов.
+            Если передана, вызывается в начале и через каждый интервал.
 
     Returns:
         Модельное время в секундах до последней высадки.
 
     Raises:
-        ValueError: Если есть пассажиры без лифтов или указан
-            неизвестный алгоритм.
+        ValueError: Если задан неверный интервал, неизвестный алгоритм
+            или есть пассажиры, но нет лифтов.
     """
+    if type(interval) is not int or interval < 1:
+        raise ValueError("Интервал вывода должен быть целым числом от 1")
+
     if passengers and not elevators:
         raise ValueError("Для перевозки пассажиров нужен хотя бы один лифт")
 
@@ -157,6 +163,9 @@ def run_simulation(elevators, passengers):
             raise ValueError(f"Неизвестный алгоритм: {elevator.algorithm!r}")
 
     current_time = 0
+    if on_tick is not None:
+        on_tick(current_time, elevators)
+
     while any(p.status != Passenger_Status.ARRIVED for p in passengers):
         activate_requests(passengers, current_time)
         assign_requests(passengers, elevators)
@@ -165,5 +174,7 @@ def run_simulation(elevators, passengers):
             _advance_elevator(elevator)
 
         current_time += 1
+        if on_tick is not None and current_time % interval == 0:
+            on_tick(current_time, elevators)
 
     return current_time
