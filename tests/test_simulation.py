@@ -174,3 +174,41 @@ def test_run_simulation_pickup_on_the_way(algorithm, expected_time):
 
     assert run_simulation([elevator], passengers) == expected_time
     assert all(p.status == Passenger_Status.ARRIVED for p in passengers)
+
+
+@pytest.mark.parametrize("destination, expected_time", [(5, 4), (6, 5)])
+def test_run_simulation_logs_positions_at_intervals(destination, expected_time):
+    elevator = Elevator(1, 1, Elevator_type.BASIC, 2, 1, "fifo")
+    passenger = Passenger("Иван", 1, destination, 0)
+    recorded_states = []
+
+    def record_state(current_time, elevators):
+        recorded_states.append((current_time, elevators[0].position))
+
+    total_time = run_simulation(
+        [elevator], [passenger], interval=2, on_tick=record_state
+    )
+
+    assert total_time == expected_time
+    assert recorded_states == [(0, 1), (2, 3), (4, 5)]
+
+
+def test_run_simulation_logs_only_initial_state_without_passengers():
+    elevator = Elevator(1, 1, Elevator_type.BASIC, 2, 3, "fifo")
+    recorded_states = []
+
+    def record_state(current_time, elevators):
+        recorded_states.append((current_time, elevators[0].position))
+
+    total_time = run_simulation(
+        [elevator], [], interval=2, on_tick=record_state
+    )
+
+    assert total_time == 0
+    assert recorded_states == [(0, 3)]
+
+
+@pytest.mark.parametrize("interval", [0, -1, 1.5, True])
+def test_run_simulation_rejects_invalid_interval(interval):
+    with pytest.raises(ValueError, match="Интервал вывода"):
+        run_simulation([], [], interval=interval)
