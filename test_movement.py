@@ -1,5 +1,5 @@
 import pytest
-from models import Elevator, Direction, Elevator_Status, Elevator_type
+from models import Passenger, Elevator, Passenger_Status, Direction, Elevator_Status, Elevator_type
 from movement import step_in_1_second
 
 
@@ -69,3 +69,41 @@ def test_step_wrong_target():
     with pytest.raises(TypeError):
         step_in_1_second(lift, "3")
     assert lift.position == 1
+
+
+@pytest.mark.parametrize(
+    "start, target, speed, seconds",
+    [(1, 2, 0.2, 5), (5, 4, 0.1, 10)],
+)
+def test_step_decimal_speed(start, target, speed, seconds):
+    lift = Elevator(1, speed, Elevator_type.BASIC, 2, start, "default")
+    for _ in range(seconds - 1):
+        assert step_in_1_second(lift, target) is False
+    assert step_in_1_second(lift, target) is True
+    assert lift.position == target
+    assert lift.status == Elevator_Status.STOP
+
+
+def test_lift_picks_up_and_delivers_two_passengers():
+    lift = Elevator(1, 1, Elevator_type.BASIC, 2, 1, "fifo")
+    first = Passenger("Иван", 3, 5, 0, Passenger_Status.WAITING, 1)
+    second = Passenger("Олег", 3, 7, 1, assigned_elevator_id=1)
+    assert step_in_1_second(lift, 3) is False
+    assert lift.board(first) is False
+    assert second.status == Passenger_Status.PENDING
+    second.status = Passenger_Status.WAITING
+    assert step_in_1_second(lift, 3) is True
+    assert lift.board(first) is True
+    assert lift.board(second) is True
+    assert lift.passengers == [first, second]
+    assert step_in_1_second(lift, 5) is False
+    assert step_in_1_second(lift, 5) is True
+    assert lift.go_out(5) == [first]
+    assert first.status == Passenger_Status.ARRIVED
+    assert lift.passengers == [second]
+    assert step_in_1_second(lift, 7) is False
+    assert step_in_1_second(lift, 7) is True
+    assert lift.go_out(7) == [second]
+    assert second.status == Passenger_Status.ARRIVED
+    assert lift.passengers == []
+    assert lift.next_direction == Direction.STAND
