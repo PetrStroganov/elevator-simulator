@@ -110,6 +110,12 @@ def process_stop(elevator):
         if passenger.assigned_elevator_id != elevator.id:
             continue
 
+        if (
+                elevator.algorithm == "fifo"
+                and passenger.start_floor != elevator.position
+        ):
+            break
+
         if elevator.board(passenger):
             elevator.assigned_requests.remove(passenger)
 
