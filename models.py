@@ -52,7 +52,7 @@ class Passenger:  # Модель пассажира
     start_floor: int
     end_floor: int
     appear_time: float
-    status: Passenger_Status = Passenger_Status.PENDING  # (1)
+    status: Passenger_Status = Passenger_Status.PENDING
     assigned_elevator_id: int | None = None
 
     def __post_init__(self):
@@ -114,6 +114,7 @@ class Elevator:
     direction: Direction = Direction.STAND  # (4)
     next_direction: Direction = Direction.STAND
     passengers: list = field(default_factory=list)
+    assigned_requests: list[Passenger] = field(default_factory=list)
 
     def __post_init__(self):
         """
