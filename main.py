@@ -105,12 +105,10 @@ def run_simulation(elevators, passengers, interval=1, on_update=None):
 
 
 def main():
-    """Запускает ввод, моделирование и вывод результатов.
-
-    Обрабатывает ошибки параметров и прерывание пользователем.
+    """Запускает программу и обрабатывает ошибки выполнения.
 
     Returns:
-        None.
+        None: Состояния, результаты и сообщения выводятся в консоль.
     """
     try:
         elevators, passengers, interval = read_settings()
@@ -125,7 +123,9 @@ def main():
         print("\nПрограмма остановлена пользователем.")
     except (ValueError, RuntimeError) as error:
         print(f"\nОшибка моделирования: {error}")
+    except Exception as error:
+        print("\nПроизошла непредвиденная ошибка.")
 
-
+        
 if __name__ == "__main__":
     main()
