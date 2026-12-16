@@ -1,5 +1,5 @@
 from math import isclose
-from models import Direction, Elevator_Status
+from models import Direction, ElevatorStatus
 
 
 def step_in_1_second(elevator, target_floor):
@@ -19,10 +19,10 @@ def step_in_1_second(elevator, target_floor):
     reached = distance <= speed or isclose(distance, speed)
     if reached:
         elevator.position = target_floor
-        elevator.status = Elevator_Status.STOP
+        elevator.status = ElevatorStatus.STOP
         elevator.direction = Direction.STAND
         return True
-    elevator.status = Elevator_Status.MOVE
+    elevator.status = ElevatorStatus.MOVE
     if difference > 0:
         elevator.direction = Direction.UP
         elevator.position = elevator.position + speed
