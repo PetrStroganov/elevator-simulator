@@ -1,6 +1,6 @@
 from math import isfinite
 
-from models import Elevator, Elevator_type, Passenger
+from models import Elevator, ElevatorType, Passenger
 
 
 def read_number(prompt, number_type=int, minimum=0, maximum=None):
@@ -70,9 +70,9 @@ def read_elevators(floors):
             maximum=2,
         )
 
-        elevator_type = Elevator_type.BASIC
+        elevator_type = ElevatorType.BASIC
         if type_number == 2:
-            elevator_type = Elevator_type.STRONG
+            elevator_type = ElevatorType.STRONG
 
         algorithm = "fifo"
         if algorithm_number == 2:

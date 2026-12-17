@@ -1,7 +1,7 @@
 import pytest
 
 import client
-from models import Elevator_type, Passenger_Status
+from models import ElevatorType, PassengerStatus
 
 
 @pytest.mark.parametrize(
@@ -43,7 +43,7 @@ def test_read_elevators(speed_answers):
         assert elevators[0].id == 1
         assert elevators[0].speed == 1.5
         assert elevators[0].capacity == 2
-        assert elevators[0].type == Elevator_type.BASIC
+        assert elevators[0].type == ElevatorType.BASIC
         assert elevators[0].position == 3
         assert elevators[0].algorithm == "direction"
     finally:
@@ -69,7 +69,7 @@ def test_read_passengers(values):
         assert passengers[0].start_floor == 1
         assert passengers[0].end_floor == 4
         assert passengers[0].appear_time == 0.5
-        assert passengers[0].status == Passenger_Status.PENDING
+        assert passengers[0].status == PassengerStatus.PENDING
     finally:
         del client.input
 

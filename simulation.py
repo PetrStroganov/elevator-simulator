@@ -1,5 +1,5 @@
 from algorithms import STOP_SELECTORS
-from models import Elevator_Status, Passenger_Status, Direction
+from models import ElevatorStatus, PassengerStatus, Direction
 from movement import step_in_1_second
 
 
@@ -15,10 +15,10 @@ def activate_requests(passengers, current_time):
     """
     for passenger in passengers:
         if (
-                passenger.status == Passenger_Status.PENDING
+                passenger.status == PassengerStatus.PENDING
                 and passenger.appear_time <= current_time
         ):
-            passenger.status = Passenger_Status.WAITING
+            passenger.status = PassengerStatus.WAITING
 
 
 def assign_requests(passengers, elevators):
@@ -36,7 +36,7 @@ def assign_requests(passengers, elevators):
         None. Назначения записываются в объекты пассажиров и лифтов.
     """
     for passenger in sorted(passengers, key=lambda p: p.appear_time):
-        if passenger.status != Passenger_Status.WAITING:
+        if passenger.status != PassengerStatus.WAITING:
             continue
 
         if passenger.assigned_elevator_id is not None:
@@ -98,7 +98,7 @@ def process_stop(elevator):
     Returns:
         None. Изменяет списки пассажиров и назначенных заявок.
     """
-    if elevator.status != Elevator_Status.STOP:
+    if elevator.status != ElevatorStatus.STOP:
         return
 
     if elevator.position != int(elevator.position):
@@ -172,7 +172,7 @@ def run_simulation(elevators, passengers, *, interval=1, on_tick=None):
     if on_tick is not None:
         on_tick(current_time, elevators)
 
-    while any(p.status != Passenger_Status.ARRIVED for p in passengers):
+    while any(p.status != PassengerStatus.ARRIVED for p in passengers):
         activate_requests(passengers, current_time)
         assign_requests(passengers, elevators)
 

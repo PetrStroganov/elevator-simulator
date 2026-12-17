@@ -1,4 +1,4 @@
-from models import Direction, Passenger_Status
+from models import Direction, PassengerStatus
 
 
 DIRECTIONS = {
@@ -44,7 +44,7 @@ def print_results(passengers, total_time):
     arrived = 0
 
     for passenger in passengers:
-        if passenger.status == Passenger_Status.ARRIVED:
+        if passenger.status == PassengerStatus.ARRIVED:
             arrived += 1
 
         print(

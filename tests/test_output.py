@@ -3,9 +3,9 @@ import pytest
 from models import (
     Direction,
     Elevator,
-    Elevator_type,
+    ElevatorType,
     Passenger,
-    Passenger_Status,
+    PassengerStatus,
 )
 from output import print_results, print_state
 
@@ -18,7 +18,7 @@ from output import print_results, print_state
     ],
 )
 def test_print_state(capsys, position, expected_floor):
-    elevator = Elevator(1, 1, Elevator_type.BASIC, 2, position, "fifo")
+    elevator = Elevator(1, 1, ElevatorType.BASIC, 2, position, "fifo")
 
     print_state(10, [elevator])
     text = capsys.readouterr().out
@@ -36,8 +36,8 @@ def test_print_state(capsys, position, expected_floor):
 @pytest.mark.parametrize(
     "status, expected_count",
     [
-        (Passenger_Status.ARRIVED, "1/1"),
-        (Passenger_Status.WAITING, "0/1"),
+        (PassengerStatus.ARRIVED, "1/1"),
+        (PassengerStatus.WAITING, "0/1"),
     ],
 )
 def test_print_results(capsys, status, expected_count):

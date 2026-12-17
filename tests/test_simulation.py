@@ -1,6 +1,6 @@
 import pytest
 
-from models import Elevator, Elevator_type, Passenger, Passenger_Status
+from models import Elevator, ElevatorType, Passenger, PassengerStatus
 from simulation import (
     activate_requests,
     assign_requests,
@@ -14,7 +14,7 @@ def test_passenger_appears_at_arrival_time():
 
     activate_requests([passenger], current_time=10)
 
-    assert passenger.status == Passenger_Status.WAITING
+    assert passenger.status == PassengerStatus.WAITING
 
 
 def test_passenger_does_not_appear_early():
@@ -22,16 +22,16 @@ def test_passenger_does_not_appear_early():
 
     activate_requests([passenger], current_time=10)
 
-    assert passenger.status == Passenger_Status.PENDING
+    assert passenger.status == PassengerStatus.PENDING
 
 
 def test_going_passenger_keeps_status():
     passenger = Passenger("Иван", 1, 5, 10)
-    passenger.status = Passenger_Status.GOING
+    passenger.status = PassengerStatus.GOING
 
     activate_requests([passenger], current_time=15)
 
-    assert passenger.status == Passenger_Status.GOING
+    assert passenger.status == PassengerStatus.GOING
 
 
 def test_passenger_waiting_after_arrival_time():
@@ -39,14 +39,14 @@ def test_passenger_waiting_after_arrival_time():
 
     activate_requests([passenger], current_time=15)
 
-    assert passenger.status == Passenger_Status.WAITING
+    assert passenger.status == PassengerStatus.WAITING
 
 
 def test_boarding_removes_reservation():
     elevator = Elevator(
         id=1,
         speed=1,
-        type=Elevator_type.BASIC,
+        type=ElevatorType.BASIC,
         capacity=2,
         position=1,
         algorithm="fifo",
@@ -61,7 +61,7 @@ def test_boarding_removes_reservation():
 
     assert elevator.passengers == [first]
     assert elevator.assigned_requests == []
-    assert first.status == Passenger_Status.GOING
+    assert first.status == PassengerStatus.GOING
 
     assign_requests([second], [elevator])
 
@@ -73,7 +73,7 @@ def test_elevator_boards_multiple_passengers():
     elevator = Elevator(
         id=1,
         speed=1,
-        type=Elevator_type.BASIC,
+        type=ElevatorType.BASIC,
         capacity=2,
         position=1,
         algorithm="fifo",
@@ -90,9 +90,9 @@ def test_elevator_boards_multiple_passengers():
 
     assert elevator.passengers == passengers[:2]
     assert elevator.assigned_requests == []
-    assert passengers[0].status == Passenger_Status.GOING
-    assert passengers[1].status == Passenger_Status.GOING
-    assert passengers[2].status == Passenger_Status.WAITING
+    assert passengers[0].status == PassengerStatus.GOING
+    assert passengers[1].status == PassengerStatus.GOING
+    assert passengers[2].status == PassengerStatus.WAITING
     assert passengers[2].assigned_elevator_id is None
 
 
@@ -100,7 +100,7 @@ def test_repeated_assignment_does_not_duplicate_requests():
     elevator = Elevator(
         id=1,
         speed=1,
-        type=Elevator_type.BASIC,
+        type=ElevatorType.BASIC,
         capacity=3,
         position=1,
         algorithm="fifo",
@@ -116,33 +116,33 @@ def test_repeated_assignment_does_not_duplicate_requests():
 
 
 def test_run_simulation_picks_up_and_delivers_passenger():
-    elevator = Elevator(1, 1, Elevator_type.BASIC, 2, 1, "fifo")
+    elevator = Elevator(1, 1, ElevatorType.BASIC, 2, 1, "fifo")
     passenger = Passenger("Иван", 3, 5, 0)
 
     assert run_simulation([elevator], [passenger]) == 4
-    assert passenger.status == Passenger_Status.ARRIVED
+    assert passenger.status == PassengerStatus.ARRIVED
     assert elevator.position == 5
     assert elevator.passengers == []
     assert elevator.assigned_requests == []
 
 
 def test_run_simulation_waits_for_future_request_on_current_floor():
-    elevator = Elevator(1, 1, Elevator_type.BASIC, 2, 1, "fifo")
+    elevator = Elevator(1, 1, ElevatorType.BASIC, 2, 1, "fifo")
     passenger = Passenger("Анна", 1, 3, 5)
 
     assert run_simulation([elevator], [passenger]) == 7
-    assert passenger.status == Passenger_Status.ARRIVED
+    assert passenger.status == PassengerStatus.ARRIVED
 
 
 def test_run_simulation_moves_lifts_during_the_same_seconds():
     elevators = [
-        Elevator(1, 1, Elevator_type.BASIC, 1, 1, "fifo"),
-        Elevator(2, 1, Elevator_type.BASIC, 1, 5, "fifo"),
+        Elevator(1, 1, ElevatorType.BASIC, 1, 1, "fifo"),
+        Elevator(2, 1, ElevatorType.BASIC, 1, 5, "fifo"),
     ]
     passengers = [Passenger("Иван", 1, 3, 0), Passenger("Анна", 5, 3, 0)]
 
     assert run_simulation(elevators, passengers) == 2
-    assert all(p.status == Passenger_Status.ARRIVED for p in passengers)
+    assert all(p.status == PassengerStatus.ARRIVED for p in passengers)
 
 
 def test_run_simulation_finishes_immediately_without_passengers():
@@ -155,7 +155,7 @@ def test_run_simulation_requires_elevator_when_passengers_are_present():
 
 
 def test_run_simulation_rejects_unknown_algorithm():
-    elevator = Elevator(1, 1, Elevator_type.BASIC, 2, 1, "unknown")
+    elevator = Elevator(1, 1, ElevatorType.BASIC, 2, 1, "unknown")
 
     with pytest.raises(ValueError, match="unknown"):
         run_simulation([elevator], [Passenger("Иван", 1, 2, 0)])
@@ -166,19 +166,19 @@ def test_run_simulation_rejects_unknown_algorithm():
     [("fifo", 10), ("direction", 6)],
 )
 def test_run_simulation_pickup_on_the_way(algorithm, expected_time):
-    elevator = Elevator(1, 1, Elevator_type.BASIC, 2, 1, algorithm)
+    elevator = Elevator(1, 1, ElevatorType.BASIC, 2, 1, algorithm)
     passengers = [
         Passenger("Иван", 1, 5, 0),
         Passenger("Анна", 3, 7, 2),
     ]
 
     assert run_simulation([elevator], passengers) == expected_time
-    assert all(p.status == Passenger_Status.ARRIVED for p in passengers)
+    assert all(p.status == PassengerStatus.ARRIVED for p in passengers)
 
 
 @pytest.mark.parametrize("destination, expected_time", [(5, 4), (6, 5)])
 def test_run_simulation_logs_positions_at_intervals(destination, expected_time):
-    elevator = Elevator(1, 1, Elevator_type.BASIC, 2, 1, "fifo")
+    elevator = Elevator(1, 1, ElevatorType.BASIC, 2, 1, "fifo")
     passenger = Passenger("Иван", 1, destination, 0)
     recorded_states = []
 
@@ -194,7 +194,7 @@ def test_run_simulation_logs_positions_at_intervals(destination, expected_time):
 
 
 def test_run_simulation_logs_only_initial_state_without_passengers():
-    elevator = Elevator(1, 1, Elevator_type.BASIC, 2, 3, "fifo")
+    elevator = Elevator(1, 1, ElevatorType.BASIC, 2, 3, "fifo")
     recorded_states = []
 
     def record_state(current_time, elevators):
