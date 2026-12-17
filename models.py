@@ -51,7 +51,9 @@ class Passenger:
     :type status: PassengerStatus
     :param assigned_elevator_id: Номер лифта, назначенного пассажиру
     :type assigned_elevator_id: int or None
-    :raises ValueError: Если этаж отправления и этаж назначения совпадают
+    :raises ValueError: Если имя пассажира пустое, этажи отправления
+        и назначения совпадают, время появления отрицательное
+        или не является конечным числом.
     """
 
     name: str
@@ -112,9 +114,16 @@ class Elevator:
     :type direction: Direction
     :param next_direction: Направление, в котором лифт поедет после остановки
     :type next_direction: Direction
-    :param passengers: Пассажиры внутри лифта
-    :type passengers: list
-    :raises ValueError: Если скорость или вместимость не больше нуля
+    :param passengers: Список пассажиров внутри лифта
+    :type passengers: list[Passenger]
+    :param assigned_requests: Список пассажиров, назначенных этому лифту
+        и ожидающих посадки
+    :type assigned_requests: list[Passenger]
+    :raises ValueError: Если номер лифта меньше единицы, скорость
+        неположительная или не является конечным числом, вместимость
+        не является положительным целым числом, положение лифта
+        меньше единицы или не является конечным числом, указан
+        неизвестный тип лифта или превышена вместимость.
     """
 
     id: int
@@ -152,7 +161,6 @@ class Elevator:
 
         if len(self.passengers) > self.capacity:
             raise ValueError("Превышена вместимость лифта")
-
 
     def has_space(self):
         """
