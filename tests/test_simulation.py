@@ -129,3 +129,18 @@ def test_direction_pickup_on_the_way():
 def test_invalid_interval():
     with pytest.raises(ValueError):
         run_simulation([], [], interval=0)
+
+
+def test_simulation_logging():
+    elevator = Elevator(1, 1, ElevatorType.BASIC, 2, 1, "fifo")
+    passenger = Passenger("Иван", 1, 5, 0)
+    times = []
+
+    def save_time(current_time, elevators):
+        times.append(current_time)
+
+    run_simulation(
+        [elevator], [passenger], interval=2, on_tick=save_time
+    )
+
+    assert times == [0, 2, 4]
