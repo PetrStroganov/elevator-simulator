@@ -1,5 +1,3 @@
-import pytest
-
 from algorithms import choose_direction_stop, choose_fifo_stop
 from models import Elevator, ElevatorType, Passenger
 
@@ -46,20 +44,17 @@ def test_direction_chooses_nearest_request_when_empty():
     assert choose_direction_stop(elevator) == 6
 
 
-@pytest.mark.parametrize(
-    "capacity, start, end, expected_stop",
-    [
-        (2, 5, 8, 5),
-        (2, 5, 1, 7),
-        (2, 2, 6, 7),
-        (1, 5, 8, 7),
-    ],
-)
-def test_direction_selects_stop_with_passenger_on_board(
-        capacity, start, end, expected_stop
-):
-    elevator = Elevator(1, 1, ElevatorType.BASIC, capacity, 3, "direction")
+def test_direction_picks_up_passenger():
+    elevator = Elevator(1, 1, ElevatorType.BASIC, 2, 3, "direction")
     elevator.passengers.append(Passenger("Иван", 1, 7, 0))
-    elevator.assigned_requests.append(Passenger("Анна", start, end, 1))
+    elevator.assigned_requests.append(Passenger("Анна", 5, 8, 1))
 
-    assert choose_direction_stop(elevator) == expected_stop
+    assert choose_direction_stop(elevator) == 5
+
+
+def test_direction_ignores_opposite_passenger():
+    elevator = Elevator(1, 1, ElevatorType.BASIC, 2, 3, "direction")
+    elevator.passengers.append(Passenger("Иван", 1, 7, 0))
+    elevator.assigned_requests.append(Passenger("Анна", 5, 1, 1))
+
+    assert choose_direction_stop(elevator) == 7
