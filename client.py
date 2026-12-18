@@ -1,5 +1,5 @@
 from math import isfinite
-from models import Elevator, Elevator_type, Passenger
+from models import Elevator, ElevatorType, Passenger
 
 
 def read_number(prompt, number_type=int, minimum=0, maximum=None):
