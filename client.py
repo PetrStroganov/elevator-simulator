@@ -77,9 +77,9 @@ def read_elevators(floors):
             maximum=2,
         )
         if type_choice == 1:
-            elevator_type = Elevator_type.BASIC
+            elevator_type = ElevatorType.BASIC
         else:
-            elevator_type = Elevator_type.STRONG
+            elevator_type = ElevatorType.STRONG
 
         position = read_number(
             "Начальный этаж: ", minimum=1, maximum=floors
